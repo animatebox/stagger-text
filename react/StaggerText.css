@@ -1,0 +1,162 @@
+/**
+ * AnimateBox.dev — Stagger Text
+ * https://animatebox.dev
+ *
+ * 3D per-character flip. Theme via --ab-stagger-* variables.
+ * Default visual system: DM Sans, near-black / white, solid backgrounds.
+ *
+ * Structure: __char (optional clip) > __cube (preserve-3d, animated) > faces.
+ * Left/right clip overflow so side faces cannot bleed into neighbors.
+ */
+
+.ab-stagger-text {
+  --ab-stagger-color: #f3f1ec;
+  --ab-stagger-flip-color: #f3f1ec;
+  --ab-stagger-font: "DM Sans", "Avenir Next", "Segoe UI", sans-serif;
+  --ab-stagger-size: clamp(2.8rem, 9vw, 6.5rem);
+  --ab-stagger-weight: 500;
+  --ab-stagger-tracking: -0.03em;
+  --ab-stagger-leading: 1em;
+  --ab-stagger-perspective: 800px;
+  --ab-stagger-align: center;
+  --ab-stagger-half: 0.5ch;
+
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: var(--ab-stagger-align);
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  color: var(--ab-stagger-color);
+  font-family: var(--ab-stagger-font);
+  font-size: var(--ab-stagger-size);
+  font-weight: var(--ab-stagger-weight);
+  line-height: var(--ab-stagger-leading);
+  letter-spacing: var(--ab-stagger-tracking);
+  perspective: var(--ab-stagger-perspective);
+  perspective-origin: center center;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.ab-stagger-text[data-trigger="enter"] {
+  cursor: default;
+}
+
+.ab-stagger-text__word {
+  display: inline-flex;
+  transform-style: preserve-3d;
+}
+
+.ab-stagger-text__space {
+  white-space: pre;
+}
+
+.ab-stagger-text__char {
+  position: relative;
+  display: inline-block;
+}
+
+/* Clip Y-axis flips so side faces never spill into adjacent glyphs */
+.ab-stagger-text[data-dir="left"] .ab-stagger-text__char,
+.ab-stagger-text[data-dir="right"] .ab-stagger-text__char {
+  overflow: hidden;
+}
+
+.ab-stagger-text__cube {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ab-stagger-text__face {
+  display: block;
+  height: 1lh;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.ab-stagger-text__face--front {
+  position: relative;
+  color: var(--ab-stagger-color);
+}
+
+.ab-stagger-text__face--back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  color: var(--ab-stagger-flip-color);
+}
+
+/* Direction: top (default) — flip over the top edge */
+.ab-stagger-text[data-dir="top"] .ab-stagger-text__cube {
+  transform: translateZ(-0.5lh) rotateX(0deg);
+}
+
+.ab-stagger-text[data-dir="top"] .ab-stagger-text__face--front {
+  transform: translateZ(0.5lh);
+}
+
+.ab-stagger-text[data-dir="top"] .ab-stagger-text__face--back {
+  transform: rotateX(-90deg) translateZ(0.5lh);
+}
+
+/* Direction: bottom */
+.ab-stagger-text[data-dir="bottom"] .ab-stagger-text__cube {
+  transform: translateZ(-0.5lh) rotateX(0deg);
+}
+
+.ab-stagger-text[data-dir="bottom"] .ab-stagger-text__face--front {
+  transform: translateZ(0.5lh);
+}
+
+.ab-stagger-text[data-dir="bottom"] .ab-stagger-text__face--back {
+  transform: rotateX(90deg) translateZ(0.5lh);
+}
+
+/* Direction: left — depth = half glyph width (--ab-stagger-half) */
+.ab-stagger-text[data-dir="left"] .ab-stagger-text__cube {
+  transform: translateZ(calc(-1 * var(--ab-stagger-half))) rotateY(0deg);
+}
+
+.ab-stagger-text[data-dir="left"] .ab-stagger-text__face--front {
+  transform: translateZ(var(--ab-stagger-half));
+}
+
+.ab-stagger-text[data-dir="left"] .ab-stagger-text__face--back {
+  transform: rotateY(-90deg) translateZ(var(--ab-stagger-half));
+}
+
+/* Direction: right */
+.ab-stagger-text[data-dir="right"] .ab-stagger-text__cube {
+  transform: translateZ(calc(-1 * var(--ab-stagger-half))) rotateY(0deg);
+}
+
+.ab-stagger-text[data-dir="right"] .ab-stagger-text__face--front {
+  transform: translateZ(var(--ab-stagger-half));
+}
+
+.ab-stagger-text[data-dir="right"] .ab-stagger-text__face--back {
+  transform: rotateY(90deg) translateZ(var(--ab-stagger-half));
+}
+
+.ab-stagger-text[data-reduced="true"] {
+  cursor: default;
+}
+
+.ab-stagger-text[data-reduced="true"] .ab-stagger-text__cube {
+  transform: none !important;
+}
+
+.ab-stagger-text[data-reduced="true"] .ab-stagger-text__face--back {
+  display: none;
+}
+
+.ab-stagger-text[data-reduced="true"] .ab-stagger-text__face--front {
+  transform: none !important;
+  backface-visibility: visible;
+}
